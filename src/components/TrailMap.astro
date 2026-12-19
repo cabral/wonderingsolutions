@@ -1,0 +1,202 @@
+---
+// The home page drawing: a contour map with a switchback trail climbing from
+// data nobody reads to something you can act on. The contour rings come from
+// src/lib/terrain.ts; the trail draws itself once and the cloudberry dot lands
+// at the summit, the same moves as the mark. Decorative, so hidden from
+// screen readers: the headline next to it says the same thing in words.
+import { contours, type Hill } from '../lib/terrain';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const summit: [number, number] = [392, 196];
+const hills: Hill[] = [
+  { cx: summit[0], cy: summit[1], rx: 430, ry: 340, rotate: -14, levels: 14, seed: 11 },
+  { cx: 70, cy: 610, rx: 200, ry: 150, rotate: 20, levels: 6, seed: 5 },
+];
+const rings = hills.flatMap((h) => contours(h, 32));
+
+// Switchbacks: straight legs with rounded turns, like the mark's W.
+const legs: [number, number][] = [
+  [104, 492],
+  [322, 440],
+  [182, 376],
+  [384, 326],
+  [262, 270],
+  summit,
+];
+function rounded(points: [number, number][], radius: number) {
+  let d = `M${points[0][0]} ${points[0][1]}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [px, py] = points[i - 1];
+    const [x, y] = points[i];
+    const [nx, ny] = points[i + 1];
+    const a = Math.hypot(x - px, y - py);
+    const b = Math.hypot(nx - x, ny - y);
+    const ax = x - ((x - px) / a) * radius;
+    const ay = y - ((y - py) / a) * radius;
+    const bx = x + ((nx - x) / b) * radius;
+    const by = y + ((ny - y) / b) * radius;
+    d += ` L${ax.toFixed(1)} ${ay.toFixed(1)} Q${x} ${y} ${bx.toFixed(1)} ${by.toFixed(1)}`;
+  }
+  const [lx, ly] = points[points.length - 1];
+  return `${d} L${lx} ${ly}`;
+}
+const trail = rounded(legs, 22);
+---
+<figure class:list={['map', className]} aria-hidden="true">
+  <svg viewBox="0 0 600 600" class="map__svg">
+    <g class="map__contours">
+      {rings.map((d, i) => <path d={d} class:list={{ 'is-index': i % 5 === 0 }} />)}
+    </g>
+
+    <path class="map__trail-shadow" d={trail} />
+    <path class="map__trail" d={trail} pathLength="1" />
+
+    <circle class="map__start" cx={legs[0][0]} cy={legs[0][1]} r="6" />
+    <text class="map__label" x={legs[0][0] - 8} y={legs[0][1] + 34}>data nobody reads</text>
+
+    <circle class="map__dot" cx={summit[0]} cy={summit[1]} r="13" />
+    <text class="map__label map__label--summit" x={summit[0]} y={summit[1] - 30} text-anchor="middle">something you can act on</text>
+  </svg>
+  <figcaption class="map__caption">
+    <span>59.33° N, 18.07° E</span>
+    <span>Stockholm</span>
+  </figcaption>
+</figure>
+
+<style>
+  .map {
+    position: relative;
+    border: var(--stroke-hair) solid var(--line);
+    background: var(--raised);
+    border-radius: var(--radius-2);
+    overflow: hidden;
+  }
+
+  .map__svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .map__contours path {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+    opacity: 0.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Every fifth ring is an index contour, drawn heavier as on a survey map */
+  .map__contours .is-index {
+    stroke-width: 1.75;
+    opacity: 0.6;
+  }
+
+  .map__trail-shadow {
+    fill: none;
+    stroke: var(--raised);
+    stroke-width: 14;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .map__trail {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .map__start {
+    fill: var(--raised);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+
+  .map__dot {
+    fill: var(--mark);
+  }
+
+  .map__label {
+    font: 600 15px var(--font-sans);
+    fill: var(--ink-soft);
+    letter-spacing: 0.01em;
+    paint-order: stroke;
+    stroke: var(--raised);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+
+  .map__label--summit {
+    fill: var(--ink);
+  }
+
+  .map__caption {
+    position: absolute;
+    inset: auto var(--space-4) var(--space-4);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font: var(--label);
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .map__contours {
+      animation: rise 1.2s ease-out both;
+    }
+
+    .map__trail {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: walk 2s cubic-bezier(0.45, 0, 0.25, 1) 0.4s forwards;
+    }
+
+    .map__dot {
+      opacity: 0;
+      transform: translateY(-14px);
+      transform-box: fill-box;
+      animation: land 0.5s ease-out 2.3s forwards;
+    }
+
+    .map__label {
+      opacity: 0;
+      animation: show 0.6s ease-out 0.6s forwards;
+    }
+
+    .map__label--summit {
+      animation-delay: 2.6s;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes walk {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes land {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes show {
+    to {
+      opacity: 1;
+    }
+  }
+</style>

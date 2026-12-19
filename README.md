@@ -1,6 +1,6 @@
 # wonderingsolutions.com
 
-Felipe Cabral's site. Astro, static output, no client-side JavaScript. The only motion is CSS (the mark drawing itself on the home page, the flag landing on /serenata, the clock filling a segment on /agent-day), and all of it is skipped under `prefers-reduced-motion`.
+Felipe Cabral's site. Astro, static output, no client-side JavaScript. All motion is CSS (the trail climbing the contour map on the home page, the flag landing on /serenata, the clock filling a segment on /agent-day, sections easing in as they scroll into view where the browser supports scroll-driven animations), and all of it is skipped under `prefers-reduced-motion`.
 
 ## Run it
 
@@ -19,9 +19,12 @@ Node 22 or newer.
 | --- | --- |
 | `src/config.ts` | Email, LinkedIn, the Serenata repo link, the "Notify me" form endpoint, nav |
 | `src/styles/tokens.css` | Design tokens from the Wondering Solutions design system, Day and Night themes |
-| `src/styles/global.css` | Fonts (self-hosted via Fontsource), base type, links, focus, buttons |
-| `src/layouts/Base.astro` | Head, header, footer |
+| `src/styles/global.css` | Fonts (self-hosted via Fontsource), base type, eyebrows, chips, links, focus, buttons, the `.reveal` scroll animation |
+| `src/layouts/Base.astro` | Head, sticky header, the terrain backdrop (`terrain={false}` turns it off), footer |
 | `src/components/Mark.astro` | The switchback W with the cloudberry dot |
+| `src/components/TrailMap.astro` | The contour map with the switchback trail on the home page |
+| `src/lib/terrain.ts` | Builds the contour rings for the map and for `/terrain.svg` |
+| `src/pages/terrain.svg.ts` | The contour field behind page heads and in the footer, used as a CSS mask so it follows the theme |
 | `src/components/SampleRecord.astro` | The flagged procurement record on /serenata |
 | `src/components/CirclePlan.astro` | The circle plan drawing and the three principles on /estaleiro |
 | `src/components/Notify.astro` | Email capture |

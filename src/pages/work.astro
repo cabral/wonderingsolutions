@@ -15,130 +15,194 @@ const mat = [
   description="Enterprise AI and data engineering. Dairy production data and sustainability systems at Tetra Pak, engineering management at IKEA."
 >
   <div class="wrap">
-    <header class="page-head">
-      <h1 class="display">Work</h1>
-      <div class="column prose intro">
-        <p class="lede">
-          I've spent fifteen years between engineering and the people who have to decide things.
-          The technical half is data platforms, pipelines and AI systems. The other half is sitting
-          with the people who own the problem until the requirement is actually a requirement and
-          not a wish.
-        </p>
-        <p>Currently placed at Tetra Pak through Accelerated Growth AB.</p>
+    <div class="head-grid">
+      <header class="page-head">
+        <p class="eyebrow">Consulting</p>
+        <h1 class="display">Work</h1>
+        <div class="column prose intro">
+          <p class="lede">
+            I've spent fifteen years between engineering and the people who have to decide things.
+            The technical half is data platforms, pipelines and AI systems. The other half is sitting
+            with the people who own the problem until the requirement is actually a requirement and
+            not a wish.
+          </p>
+          <p>Currently placed at Tetra Pak through Accelerated Growth AB.</p>
+        </div>
+      </header>
+
+      <nav class="mat" aria-label="Engagements on this page">
+        {mat.map((m, i) => (
+          <a class={`mat__block mat__block--${i + 1} fill-${m.fill}`} href={`#${m.id}`}>
+            <span class="mat__name">{m.name}</span>
+            <span class="mat__where">{m.where}</span>
+          </a>
+        ))}
+        <span class="mat__center" aria-hidden="true"></span>
+      </nav>
+    </div>
+
+    <article class="case reveal" id="dairy" aria-labelledby="dairy-h">
+      <div class="case__rail">
+        <p class="case__n">01</p>
+        <p class="case__client">Tetra Pak</p>
+        <div class="case__built">
+          <p class="label">Built with</p>
+          <ul class="chips">
+            <li>Azure Databricks</li>
+            <li>Unity Catalog</li>
+            <li>Lakeflow</li>
+            <li>Databricks SQL</li>
+            <li>MLflow</li>
+            <li>Power BI</li>
+          </ul>
+        </div>
       </div>
-    </header>
-
-    <nav class="mat" aria-label="Engagements on this page">
-      {mat.map((m, i) => (
-        <a class={`mat__block mat__block--${i + 1} fill-${m.fill}`} href={`#${m.id}`}>
-          <span class="mat__name">{m.name}</span>
-          <span class="mat__where">{m.where}</span>
-        </a>
-      ))}
-      <span class="mat__center" aria-hidden="true"></span>
-    </nav>
-
-    <article class="case" id="dairy" aria-labelledby="dairy-h">
-      <p class="label">Tetra Pak</p>
-      <h2 id="dairy-h" class="headline">Dairy production data</h2>
-      <div class="column prose">
-        <p>
-          A dairy operation generates data at every stage: collection, separation, pasteurisation,
-          whey streams, cheese, filling and packing. Each stage has its own systems and its own
-          people. Very few can see across all of them at once.
-        </p>
-        <p>
-          I work across that chain as a data engineer and developer. Pipelines that bring the stages
-          into one place, dashboards that operations teams actually open, and machine learning
-          models and AI reporting built on top of the result.
-        </p>
-      </div>
-      <dl class="field column">
-        <dt>Built with</dt>
-        <dd>Azure Databricks, Unity Catalog, Lakeflow, Databricks SQL, MLflow, Power BI.</dd>
-      </dl>
-    </article>
-
-    <article class="case" id="sustainability" aria-labelledby="sust-h">
-      <p class="label">Tetra Pak</p>
-      <h2 id="sust-h" class="headline">Sustainability recommendations</h2>
-      <div class="column prose">
-        <p>
-          Two problems landing on one department. The sustainability specialists knew there were
-          improvements available across customers' production lines that nobody was finding
-          systematically. They were also answering every specialist question coming from a sales
-          organisation working across more than 160 countries.
-        </p>
-        <p>
-          I built a recommendation engine that identifies sustainability options for a given
-          customer, covering both changes to the production line and broader measures like solar.
-          And a chatbot trained on internal sustainability material, so the global team can get
-          answers on specialist subjects without routing every question through a department that
-          was never going to scale to meet them.
-        </p>
-      </div>
-      <dl class="field column">
-        <dt>Built with</dt>
-        <dd>Azure Databricks, Power BI, Dash, Azure AI Foundry with RAG over internal sustainability material.</dd>
-      </dl>
-    </article>
-
-    <article class="case" id="talent" aria-labelledby="talent-h">
-      <p class="label">Accelerated Growth AB</p>
-      <h2 id="talent-h" class="headline">Talent matching</h2>
-      <div class="column prose">
-        <p>
-          Our commercial inbox was the bottleneck. Every assignment request arriving needed
-          evaluating against what we could actually staff, and once it qualified, someone had to
-          work through the consultant database weighing availability, location, skills and where
-          that person wanted their career to go. It isn't work that gets faster by adding people to
-          it.
-        </p>
-        <p>
-          I built a system that reads the inbox, qualifies incoming requests and ranks consultants
-          against them on those criteria. It cut a process measured in hours down to minutes.
-        </p>
-        <p>This is the one I can show in detail, because it's ours rather than a client's.</p>
-      </div>
-      <dl class="field column">
-        <dt>Built with</dt>
-        <dd>Azure Logic Apps, deployed models.</dd>
-      </dl>
-    </article>
-
-    <article class="case" id="ikea" aria-labelledby="ikea-h">
-      <p class="label">IKEA</p>
-      <h2 id="ikea-h" class="headline">Engineering management</h2>
-      <div class="column prose">
-        <p>
-          Engineering management and vendor strategy for the platforms behind IKEA's
-          organisation-wide surveys. Line management of a software engineering team, four suppliers
-          across different products and services, budget ownership, and the integration work to
-          make several separately-bought solutions behave like one thing.
-        </p>
-        <p>
-          Less AI than the rest of this page, and more of what makes AI projects actually land:
-          getting engineers, suppliers and product management pointed at the same outcome before
-          anyone writes code.
-        </p>
+      <div class="case__body">
+        <h2 id="dairy-h" class="headline">Dairy production data</h2>
+        <div class="prose">
+          <p>
+            A dairy operation generates data at every stage: collection, separation, pasteurisation,
+            whey streams, cheese, filling and packing. Each stage has its own systems and its own
+            people. Very few can see across all of them at once.
+          </p>
+          <p>
+            I work across that chain as a data engineer and developer. Pipelines that bring the stages
+            into one place, dashboards that operations teams actually open, and machine learning
+            models and AI reporting built on top of the result.
+          </p>
+        </div>
       </div>
     </article>
 
-    <section class="case together" aria-labelledby="together-h">
-      <h2 id="together-h" class="headline">Working together</h2>
+    <article class="case reveal" id="sustainability" aria-labelledby="sust-h">
+      <div class="case__rail">
+        <p class="case__n">02</p>
+        <p class="case__client">Tetra Pak</p>
+        <div class="case__built">
+          <p class="label">Built with</p>
+          <ul class="chips">
+            <li>Azure Databricks</li>
+            <li>Power BI</li>
+            <li>Dash</li>
+            <li>Azure AI Foundry</li>
+            <li>RAG over internal material</li>
+          </ul>
+        </div>
+      </div>
+      <div class="case__body">
+        <h2 id="sust-h" class="headline">Sustainability recommendations</h2>
+        <div class="prose">
+          <p>
+            Two problems landing on one department. The sustainability specialists knew there were
+            improvements available across customers' production lines that nobody was finding
+            systematically. They were also answering every specialist question coming from a sales
+            organisation working across more than 160 countries.
+          </p>
+          <p>
+            I built a recommendation engine that identifies sustainability options for a given
+            customer, covering both changes to the production line and broader measures like solar.
+            And a chatbot trained on internal sustainability material, so the global team can get
+            answers on specialist subjects without routing every question through a department that
+            was never going to scale to meet them.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case reveal" id="talent" aria-labelledby="talent-h">
+      <div class="case__rail">
+        <p class="case__n">03</p>
+        <p class="case__client">Accelerated Growth AB</p>
+        <div class="case__built">
+          <p class="label">Built with</p>
+          <ul class="chips">
+            <li>Azure Logic Apps</li>
+            <li>Deployed models</li>
+          </ul>
+        </div>
+      </div>
+      <div class="case__body">
+        <h2 id="talent-h" class="headline">Talent matching</h2>
+        <div class="prose">
+          <p>
+            Our commercial inbox was the bottleneck. Every assignment request arriving needed
+            evaluating against what we could actually staff, and once it qualified, someone had to
+            work through the consultant database weighing availability, location, skills and where
+            that person wanted their career to go. It isn't work that gets faster by adding people to
+            it.
+          </p>
+          <p>
+            I built a system that reads the inbox, qualifies incoming requests and ranks consultants
+            against them on those criteria. It cut a process measured in hours down to minutes.
+          </p>
+          <p>This is the one I can show in detail, because it's ours rather than a client's.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case reveal" id="ikea" aria-labelledby="ikea-h">
+      <div class="case__rail">
+        <p class="case__n">04</p>
+        <p class="case__client">IKEA</p>
+      </div>
+      <div class="case__body">
+        <h2 id="ikea-h" class="headline">Engineering management</h2>
+        <div class="prose">
+          <p>
+            Engineering management and vendor strategy for the platforms behind IKEA's
+            organisation-wide surveys. Line management of a software engineering team, four suppliers
+            across different products and services, budget ownership, and the integration work to
+            make several separately-bought solutions behave like one thing.
+          </p>
+          <p>
+            Less AI than the rest of this page, and more of what makes AI projects actually land:
+            getting engineers, suppliers and product management pointed at the same outcome before
+            anyone writes code.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <section class="together reveal" aria-labelledby="together-h">
+      <p class="eyebrow">Working together</p>
+      <h2 id="together-h" class="headline">Data platforms, AI systems, and the discovery before either.</h2>
       <div class="column prose">
         <p>
           I take on data platform work, AI system design and the discovery that has to happen
           before either. Available through Accelerated Growth AB or directly, depending on the
           shape of the engagement.
         </p>
-        <p class="together__mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p class="together__cta">
+          <a class="button" href={`mailto:${site.email}?subject=${encodeURIComponent('Working together')}`}>Start a conversation</a>
+          <span class="small">{site.email}</span>
+        </p>
       </div>
     </section>
   </div>
 </Base>
 
 <style>
+  .head-grid {
+    display: grid;
+    align-items: end;
+  }
+
+  @media (min-width: 1024px) {
+    .head-grid {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-12);
+      padding-bottom: var(--space-12);
+    }
+
+    .head-grid .page-head {
+      padding-bottom: 0;
+    }
+  }
+
+  .page-head .eyebrow {
+    margin-bottom: var(--space-4);
+  }
+
   .intro {
     margin-top: var(--space-8);
   }
@@ -151,7 +215,17 @@ const mat = [
     margin-block: var(--space-8) var(--space-12);
   }
 
+  @media (min-width: 1024px) {
+    .mat {
+      width: 100%;
+      max-width: 26rem;
+      margin: var(--space-24) 0 0;
+      justify-self: end;
+    }
+  }
+
   .mat__block {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -159,6 +233,23 @@ const mat = [
     min-height: 7rem;
     padding: var(--space-4);
     text-decoration: none;
+    transition: filter 0.2s;
+  }
+
+  .mat__block::after {
+    content: '\2193';
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    font: var(--label);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s, transform 0.2s var(--ease-out);
+  }
+
+  .mat__block:hover::after {
+    opacity: 1;
+    transform: none;
   }
 
   .mat__name {
@@ -244,28 +335,108 @@ const mat = [
     }
   }
 
+  /* Each case: a rail with the number, client and stack, the story beside it */
   .case {
+    display: grid;
+    gap: var(--space-8);
     border-top: var(--stroke-hair) solid var(--line);
     padding-block: var(--space-8) var(--space-12);
-    scroll-margin-top: var(--space-4);
+    scroll-margin-top: 88px;
+  }
+
+  /* Phones: number and client lead, the stack follows the story */
+  @media (max-width: 899px) {
+    .case__rail {
+      display: contents;
+    }
+
+    .case__built {
+      order: 3;
+      margin-top: 0;
+    }
+
+    .case__body {
+      order: 2;
+    }
+
+    .case .case__client {
+      margin-top: calc(var(--space-2) - var(--space-8));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .case {
+      grid-template-columns: 16rem minmax(0, var(--measure));
+      gap: var(--space-12);
+      padding-block: var(--space-12) var(--space-24);
+    }
+
+    .case__rail {
+      position: sticky;
+      top: 104px;
+      align-self: start;
+    }
+  }
+
+  .case__n {
+    /* Grotesk, not Alegreya: Alegreya's round zero reads as a letter O */
+    font: 300 3.5rem / 1 var(--font-sans);
+    letter-spacing: -0.04em;
+    color: var(--mark-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .case__client {
+    margin-top: var(--space-2);
+    font: var(--label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .case__built {
+    margin-top: var(--space-8);
+    display: grid;
+    gap: var(--space-2);
   }
 
   .case h2 {
-    margin: var(--space-1) 0 var(--space-8);
+    margin-bottom: var(--space-8);
   }
 
-  .case .field {
+  /* Working together: the call to action that closes the page */
+  .together {
+    margin-top: var(--space-12);
+    padding: var(--space-12) var(--space-8);
+    background: var(--raised);
+    border-radius: var(--radius-2);
+  }
+
+  @media (min-width: 768px) {
+    .together {
+      padding: var(--space-24) var(--space-12);
+    }
+  }
+
+  .together .eyebrow {
+    margin-bottom: var(--space-4);
+  }
+
+  .together h2 {
+    max-width: 22ch;
+    margin-bottom: var(--space-8);
+  }
+
+  .together__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
     margin-top: var(--space-8);
   }
 
-  .together__mail {
-    font: var(--title);
-    /* The address is wider than a 390px phone at this size */
+  .together .small {
     overflow-wrap: anywhere;
-  }
-
-  .together__mail a {
-    display: inline-block;
-    padding-block: var(--space-1);
   }
 </style>
