@@ -15,6 +15,9 @@ interface Props {
   published?: Date;
   // schema.org JSON-LD for this page, built with the helpers in src/schema.ts.
   schema?: object;
+  // The faint contour map behind the top of the page. The home page has its
+  // own drawing and turns this off.
+  terrain?: boolean;
 }
 
 const {
@@ -26,6 +29,7 @@ const {
   type = 'website',
   published,
   schema,
+  terrain = true,
 } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.person} | ${site.role} in ${site.city}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -33,6 +37,7 @@ const imageUrl = new URL(image, Astro.site);
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 // "<" escaped so a value can never close the script tag early.
 const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
+const year = new Date().getFullYear();
 ---
 <!doctype html>
 <html lang="en">
@@ -71,6 +76,7 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    {terrain && <div class="terrain" aria-hidden="true"></div>}
 
     <header class="site-header">
       <div class="wrap site-header__inner">
@@ -92,6 +98,7 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
             ))}
           </ul>
         </nav>
+        <a class="contact-link" href={`mailto:${site.email}`}>Get in touch</a>
       </div>
     </header>
 
@@ -101,28 +108,97 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
 
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
-        <p class="site-footer__who">{site.person}, {site.city}.</p>
-        <ul class="site-footer__links">
-          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li><a href={site.linkedin} rel="me">LinkedIn</a></li>
-        </ul>
-        <p class="site-footer__line">Hard terrain, one switchback at a time.</p>
+        <div class="site-footer__call">
+          <p class="eyebrow site-footer__eyebrow">Get in touch</p>
+          <p class="site-footer__ask">Have data nobody can act on?</p>
+          <p class="site-footer__mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
+
+        <nav class="site-footer__col" aria-label="Footer">
+          <p class="site-footer__head">Site</p>
+          <ul>
+            <li><a href="/">Home</a></li>
+            {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          </ul>
+        </nav>
+
+        <div class="site-footer__col">
+          <p class="site-footer__head">Elsewhere</p>
+          <ul>
+            <li><a href={site.linkedin} rel="me">LinkedIn</a></li>
+            <li><a href={`mailto:${site.email}`}>Email</a></li>
+          </ul>
+        </div>
+
+        <div class="site-footer__base">
+          <p>&copy; {year} {site.person}, {site.city}.</p>
+          <p class="site-footer__line">
+            <Mark size={22} />
+            Hard terrain, one switchback at a time.
+          </p>
+        </div>
       </div>
     </footer>
   </body>
 </html>
 
 <style>
+  body {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* The contour map behind the top of every page but home. A mask, so the
+     lines take --line in either theme; faded out toward the text column. */
+  .terrain {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    width: min(100%, 64rem);
+    height: 44rem;
+    background: var(--line);
+    opacity: 0.28;
+    pointer-events: none;
+    -webkit-mask:
+      url('/terrain.svg') right top / 64rem auto no-repeat,
+      radial-gradient(ellipse 80% 75% at 85% 20%, #000 30%, transparent 75%);
+    -webkit-mask-composite: source-in;
+    mask:
+      url('/terrain.svg') right top / 64rem auto no-repeat,
+      radial-gradient(ellipse 80% 75% at 85% 20%, #000 30%, transparent 75%);
+    mask-composite: intersect;
+  }
+
+  @media (max-width: 767px) {
+    .terrain {
+      opacity: 0.16;
+      height: 28rem;
+    }
+  }
+
   .site-header {
-    border-bottom: var(--stroke-hair) solid var(--line);
+    border-bottom: var(--stroke-hair) solid color-mix(in srgb, var(--line) 45%, transparent);
+  }
+
+  /* Sticky on wider screens only: on a phone the nav wraps to a second line
+     and would eat a fifth of the screen. */
+  @media (min-width: 768px) {
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: color-mix(in srgb, var(--page) 82%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      backdrop-filter: blur(14px) saturate(1.2);
+    }
   }
 
   .site-header__inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-8);
+    gap: var(--space-2) var(--space-8);
     padding-block: var(--space-4);
   }
 
@@ -130,6 +206,7 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+    margin-right: auto;
     text-decoration: none;
     color: var(--ink);
   }
@@ -140,7 +217,7 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
 
   .brand__word {
     font: 500 1.375rem / 1 var(--font-serif);
-    letter-spacing: -0.005em;
+    letter-spacing: -0.01em;
   }
 
   .nav {
@@ -152,57 +229,149 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
   }
 
   .nav a {
+    position: relative;
     display: inline-block;
     padding-block: var(--space-2);
     text-decoration: none;
     font: var(--small);
     font-weight: 600;
     color: var(--ink);
-    border-bottom: var(--stroke-trail) solid transparent;
+  }
+
+  /* The underline grows from the left on hover and stays on the current page */
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: var(--stroke-trail);
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s var(--ease-out);
   }
 
   .nav a:hover {
     color: var(--mark-ink);
   }
 
-  .nav a[aria-current='page'] {
-    border-bottom-color: var(--ink);
+  .nav a:hover::after,
+  .nav a[aria-current='page']::after {
+    transform: scaleX(1);
   }
 
+  .nav a[aria-current='page']:not(:hover)::after {
+    background: var(--mark);
+  }
+
+  .contact-link {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 var(--space-4);
+      border: var(--stroke-hair) solid var(--ink);
+      border-radius: var(--radius-round);
+      font: var(--label);
+      text-decoration: none;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .contact-link:hover {
+      background: var(--ink);
+      color: var(--page);
+    }
+  }
+
+  /* Footer */
   .site-footer {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: var(--hakama);
     color: var(--on-hakama);
     margin-top: var(--section-gap);
   }
 
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--lichen);
+    opacity: 0.14;
+    -webkit-mask: url('/terrain.svg') left center / 80rem auto no-repeat;
+    mask: url('/terrain.svg') left center / 80rem auto no-repeat;
+  }
+
   .site-footer__inner {
     display: grid;
-    gap: var(--space-2);
-    padding-block: var(--space-12);
+    gap: var(--space-12) var(--space-8);
+    padding-block: var(--space-12) var(--space-8);
     font: var(--small);
   }
 
-  .site-footer__who {
-    font: var(--title);
+  @media (min-width: 768px) {
+    .site-footer__inner {
+      grid-template-columns: minmax(0, 1fr) 10rem 10rem;
+      padding-block: var(--space-24) var(--space-8);
+    }
   }
 
-  .site-footer__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-8);
+  .site-footer__eyebrow {
+    color: var(--lichen);
+  }
+
+  .site-footer__ask {
+    margin-top: var(--space-4);
+    font: var(--headline);
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+    max-width: 16ch;
+  }
+
+  .site-footer__mail {
+    margin-top: var(--space-8);
+    font: var(--title);
+    font-size: clamp(1rem, 4.4vw, 1.375rem);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .site-footer__mail a {
+    display: inline-block;
+    padding-block: var(--space-1);
+    text-decoration-color: var(--mark);
+    text-decoration-thickness: var(--stroke-trail);
+    text-underline-offset: 0.25em;
+  }
+
+  .site-footer__head {
+    font: var(--label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    color: var(--lichen);
+  }
+
+  .site-footer__col ul {
     list-style: none;
     padding: 0;
+    margin-top: var(--space-2);
   }
 
-  .site-footer a {
-    text-decoration-color: var(--lichen);
-  }
-
-  /* Comfortable tap height for the contact links (WCAG 2.5.8 asks 24px) */
-  .site-footer__links a {
+  /* Comfortable tap height for the footer links (WCAG 2.5.8 asks 24px) */
+  .site-footer__col a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: 36px;
+    font-size: 0.9375rem;
+    text-decoration: none;
   }
 
   .site-footer a:hover {
@@ -213,9 +382,23 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
     outline-color: var(--mark);
   }
 
+  .site-footer__base {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+    padding-top: var(--space-8);
+    border-top: var(--stroke-hair) solid color-mix(in srgb, var(--on-hakama) 25%, transparent);
+    color: color-mix(in srgb, var(--on-hakama) 75%, transparent);
+  }
+
   .site-footer__line {
-    margin-top: var(--space-4);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     font-family: var(--font-serif);
     font-size: 1.0625rem;
+    color: var(--on-hakama);
   }
 </style>

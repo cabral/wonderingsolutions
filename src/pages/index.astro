@@ -1,113 +1,595 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
+import TrailMap from '../components/TrailMap.astro';
+import { site } from '../config';
 import { graph, person, website } from '../schema';
+
+// Figures quoted on /work and /serenata. Keep them in step with those pages.
+const figures = [
+  { value: '15', unit: 'years', text: 'between engineering and the people who have to decide things' },
+  { value: '3m', unit: 'claims', text: 'of parliamentary expenses read by Serenata de Amor' },
+  { value: '629', unit: 'complaints', text: 'filed against sitting congresspeople after verification' },
+  { value: '160+', unit: 'countries', text: 'reached by the sustainability tooling built at Tetra Pak' },
+];
 
 const entries = [
   {
     name: 'Consulting',
+    status: 'Now',
     text: 'Enterprise AI and data engineering. Currently building dairy production data systems and sustainability tooling at Tetra Pak. Before that, engineering management at IKEA.',
     href: '/work/',
     link: 'See the work',
+    glyph: 'mat',
   },
   {
     name: 'Serenata Europa',
-    text: "An open pipeline that reads the EU's public procurement notices and flags statistical anomalies anyone can verify against the source. Successor to a Brazilian project that led to 629 formal complaints against sitting congresspeople. In development.",
+    status: 'In development',
+    text: "An open pipeline that reads the EU's public procurement notices and flags statistical anomalies anyone can verify against the source. Successor to a Brazilian project that led to 629 formal complaints against sitting congresspeople.",
     href: '/serenata/',
-    link: 'Read more about Serenata Europa',
+    link: 'Read about Serenata Europa',
+    glyph: 'record',
   },
   {
     name: 'Estaleiro',
+    status: 'Rebuilding in Stockholm',
     text: "A Brazilian programme in self-directed entrepreneurship. I co-founded it in Porto Alegre in 2012. It's being rebuilt in Stockholm with Klustret Ekskäret.",
     href: '/estaleiro/',
-    link: 'Read more about Estaleiro',
+    link: 'Read about Estaleiro',
+    glyph: 'circle',
   },
-];
+] as const;
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
 <Base
+  terrain={false}
   schema={graph(website, person)}
   description="Felipe Cabral, AI and data consultant in Stockholm. Enterprise data engineering, and open-source tools for public procurement transparency.">
   <div class="wrap">
     <section class="hero" aria-labelledby="hero-title">
-      <Mark size={112} draw class="hero__mark" />
-      <h1 id="hero-title" class="display">I build systems that make things visible.</h1>
-      <div class="column prose hero__text">
-        <p class="lede">
-          Most of my work starts the same way. An organisation is producing data it can't act on.
-          Sometimes that's a dairy plant running twenty stages with no view across them. Sometimes
-          it's a parliament publishing three million expense claims that nobody reads.
+      <div class="hero__copy">
+        <p class="status">
+          <span class="status__dot" aria-hidden="true"></span>
+          {site.role}, {site.city}
         </p>
-        <p>
-          I'm Felipe Cabral. I work as an AI and data consultant in Stockholm, and I build open
-          civic infrastructure alongside it. This is where both live.
+        <h1 id="hero-title" class="display hero__title">I build systems that make things <em>visible.</em></h1>
+        <div class="prose hero__text">
+          <p class="lede">
+            Most of my work starts the same way. An organisation is producing data it can't act on.
+            Sometimes that's a dairy plant running twenty stages with no view across them. Sometimes
+            it's a parliament publishing three million expense claims that nobody reads.
+          </p>
+          <p>
+            I'm Felipe Cabral. I work as an AI and data consultant in Stockholm, and I build open
+            civic infrastructure alongside it. This is where both live.
+          </p>
+        </div>
+        <p class="hero__actions">
+          <a class="button" href="/work/">See the work</a>
+          <a class="go" href={`mailto:${site.email}`}>Write to me</a>
         </p>
       </div>
+      <TrailMap class="hero__map" />
     </section>
 
-    <section class="entries" aria-label="What I work on">
-      {entries.map((e) => (
-        <article class="entry">
-          <h2 class="title entry__name">{e.name}</h2>
-          <div class="entry__body">
-            <p>{e.text}</p>
-            <p class="entry__link"><a href={e.href}>{e.link}</a></p>
-          </div>
-        </article>
+    <dl class="figures" aria-label="In numbers">
+      {figures.map((f) => (
+        <div class="figure reveal">
+          <dt class="figure__text">{f.text}</dt>
+          <dd class="figure__value">{f.value}<span class="figure__unit"> {f.unit}</span></dd>
+        </div>
       ))}
+    </dl>
+
+    <section class="section" aria-labelledby="what">
+      <div class="section-head">
+        <h2 id="what" class="headline">What I work on</h2>
+        <p class="small section-head__aside">Paid work and open work, built the same way.</p>
+      </div>
+      <ol class="cards">
+        {entries.map((e, i) => (
+          <li class="card reveal">
+            <div class="card__top">
+              <span class="card__n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="card__status">{e.status}</span>
+            </div>
+
+            <div class="card__glyph" aria-hidden="true">
+              {e.glyph === 'mat' && (
+                <svg viewBox="0 0 120 120">
+                  <rect x="0" y="0" width="78" height="38" class="g-hakama" />
+                  <rect x="82" y="0" width="38" height="78" class="g-lichen" />
+                  <rect x="42" y="82" width="78" height="38" class="g-hakama" />
+                  <rect x="0" y="42" width="38" height="78" class="g-lichen" />
+                  <rect x="42" y="42" width="36" height="36" class="g-mark" />
+                </svg>
+              )}
+              {e.glyph === 'record' && (
+                <svg viewBox="0 0 120 120">
+                  {[10, 30, 50, 70, 90, 110].map((y, r) => (
+                    <g>
+                      <line x1="0" x2="120" y1={y} y2={y} class="g-hair" />
+                      <rect x="0" y={y - 14} width={r === 3 ? 22 : 18} height="6" class="g-soft" />
+                      <rect x="40" y={y - 14} width={[56, 40, 64, 10, 48, 36][r]} height="6" class={r === 3 ? 'g-ink' : 'g-soft'} />
+                    </g>
+                  ))}
+                  <rect x="56" y="56" width="5" height="10" class="g-flag" />
+                  <line x1="-6" x2="-6" y1="52" y2="70" class="g-flag-line" />
+                </svg>
+              )}
+              {e.glyph === 'circle' && (
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="28" class="g-dash" />
+                  {Array.from({ length: 12 }, (_, k) => (
+                    <rect
+                      x="54"
+                      y="6"
+                      width="12"
+                      height="7"
+                      class={k === 2 ? 'g-mark' : 'g-ink'}
+                      transform={`rotate(${k * 30} 60 60)`}
+                    />
+                  ))}
+                </svg>
+              )}
+            </div>
+
+            <h3 class="card__name">{e.name}</h3>
+            <p class="card__text">{e.text}</p>
+            <p class="card__link"><a class="go" href={e.href}>{e.link}</a></p>
+          </li>
+        ))}
+      </ol>
     </section>
   </div>
+
+  <section class="through reveal" aria-labelledby="through-title">
+    <div class="wrap through__inner">
+      <h2 id="through-title" class="eyebrow">The through-line</h2>
+      <blockquote class="through__quote">
+        <p>
+          I keep ending up in the same place: somewhere there's data nobody can act on, and someone
+          has to build the thing that makes it usable.
+        </p>
+      </blockquote>
+      <p class="through__link"><a class="go" href="/about/">More about me</a></p>
+    </div>
+  </section>
+
+  {notes.length > 0 && (
+    <div class="wrap">
+      <section class="section" aria-labelledby="notes">
+        <div class="section-head">
+          <h2 id="notes" class="headline">From the notes</h2>
+          <p class="section-head__aside"><a class="go" href="/notes/">All notes</a></p>
+        </div>
+        <ol class="notes">
+          {notes.map((n) => (
+            <li class="note reveal">
+              <time class="small" datetime={n.data.date.toISOString()}>{fmt.format(n.data.date)}</time>
+              <h3 class="note__title"><a href={`/notes/${n.id}/`}>{n.data.title}</a></h3>
+              {n.data.summary && <p class="note__summary">{n.data.summary}</p>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  )}
 </Base>
 
 <style>
+  /* Hero: copy on the left, the trail map on the right */
   .hero {
-    padding-block: var(--space-12) var(--space-12);
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+    padding-block: var(--space-12);
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 960px) {
     .hero {
-      padding-block: var(--space-24) var(--space-24);
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-12) clamp(var(--space-8), 5vw, var(--space-24));
+      padding-block: var(--space-24);
+      min-height: min(calc(100svh - 72px), 52rem);
     }
   }
 
-  .hero :global(.hero__mark) {
-    color: var(--ink);
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+    border: var(--stroke-hair) solid color-mix(in srgb, var(--line) 50%, transparent);
+    border-radius: var(--radius-round);
+    font: var(--label);
+    color: var(--ink-soft);
     margin-bottom: var(--space-8);
-    margin-left: -6px;
   }
 
-  .hero h1 {
-    max-width: 14ch;
+  .status__dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    margin-left: var(--space-1);
+    border-radius: 50%;
+    background: var(--mark);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .status__dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--mark);
+      animation: ping 2.4s var(--ease-out) 3s infinite;
+    }
+  }
+
+  @keyframes ping {
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  .hero__title {
+    max-width: 12ch;
   }
 
   .hero__text {
     margin-top: var(--space-8);
+    max-width: 38rem;
   }
 
-  .entries {
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-8);
+    margin-top: var(--space-8);
+  }
+
+  .hero :global(.hero__map) {
+    width: 100%;
+    max-width: 34rem;
+    justify-self: end;
+  }
+
+  @media (max-width: 959px) {
+    .hero :global(.hero__map) {
+      justify-self: start;
+    }
+  }
+
+  /* Figures: a ruled strip of four numbers */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: var(--stroke-hair) solid var(--line);
+  }
+
+  @media (min-width: 900px) {
+    .figures {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .figure {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-4) var(--space-8) 0;
+  }
+
+  .figure + .figure {
+    padding-left: var(--space-4);
+    border-left: var(--stroke-hair) solid color-mix(in srgb, var(--line) 40%, transparent);
+  }
+
+  @media (max-width: 899px) {
+    .figure:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .figure:nth-child(n + 3) {
+      border-top: var(--stroke-hair) solid color-mix(in srgb, var(--line) 40%, transparent);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .figure + .figure {
+      padding-left: var(--space-8);
+    }
+  }
+
+  .figure__value {
+    font: 500 clamp(2.5rem, 3vw + 1rem, 3.5rem) / 1 var(--font-serif);
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+  }
+
+  .figure__unit {
+    font: var(--label);
+    letter-spacing: 0;
+    color: var(--ink-soft);
+  }
+
+  .figure__text {
+    font: var(--small);
+    color: var(--ink-soft);
+    max-width: 22ch;
+  }
+
+  /* Section heads with a note on the right */
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+    margin-bottom: var(--space-8);
+  }
+
+  .section-head h2::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: var(--stroke-trail);
+    margin-bottom: var(--space-4);
+    background: var(--mark);
+  }
+
+  .section-head__aside {
+    color: var(--ink-soft);
+  }
+
+  /* Cards: the three things I work on. The whole card is the link target. */
+  .cards {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (min-width: 900px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-8);
+    background: var(--raised);
+    border: var(--stroke-hair) solid transparent;
+    border-radius: var(--radius-2);
+    transition:
+      border-color 0.2s,
+      transform 0.3s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
+  }
+
+  .card:hover {
+    border-color: var(--line);
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover {
+      transform: none;
+    }
+  }
+
+  .card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+
+  .card__n {
+    font: 500 1rem / 1 var(--font-serif);
+    color: var(--ink-soft);
+    font-variant-numeric: lining-nums;
+  }
+
+  .card__status {
+    font: var(--label);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .card__glyph {
+    width: 96px;
+    margin-block: var(--space-12) var(--space-8);
+  }
+
+  .card__glyph svg {
+    overflow: visible;
+  }
+
+  .g-hakama {
+    fill: var(--ink);
+  }
+
+  .g-lichen {
+    fill: var(--lichen);
+  }
+
+  .g-mark {
+    fill: var(--mark);
+  }
+
+  .g-ink {
+    fill: var(--ink);
+  }
+
+  .g-soft {
+    fill: var(--ink-soft);
+    opacity: 0.45;
+  }
+
+  .g-flag {
+    fill: var(--flag);
+  }
+
+  .g-hair {
+    stroke: var(--line);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  .g-flag-line {
+    stroke: var(--flag);
+    stroke-width: 3;
+  }
+
+  .g-dash {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+  }
+
+  .card__name {
+    font: 500 1.75rem / 1.15 var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+
+  .card__text {
+    margin-top: var(--space-4);
+    color: var(--ink-soft);
+    flex: 1;
+  }
+
+  .card__link {
+    margin-top: var(--space-4);
+  }
+
+  .card__link a {
+    text-decoration: none;
+  }
+
+  /* Stretch the card's one link over the whole card */
+  .card__link a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card:hover .card__link a {
+    color: var(--mark-ink);
+  }
+
+  .card:hover .card__link a::after {
+    transform: translateX(4px);
+  }
+
+  .card:has(:focus-visible) {
+    outline: var(--stroke-trail) solid var(--mark-ink);
+    outline-offset: 3px;
+  }
+
+  .card__link a:focus-visible {
+    outline: none;
+  }
+
+  /* The through-line: one quote on a full-width band */
+  .through {
+    margin-top: var(--section-gap);
+    background: var(--raised);
+    border-block: var(--stroke-hair) solid color-mix(in srgb, var(--line) 35%, transparent);
+  }
+
+  .through__inner {
+    padding-block: var(--space-12);
+  }
+
+  @media (min-width: 768px) {
+    .through__inner {
+      padding-block: var(--space-24);
+    }
+  }
+
+  .through__quote {
+    margin-top: var(--space-8);
+    max-width: 30ch;
+    font: italic 400 clamp(1.75rem, 2.4vw + 1rem, 2.75rem) / 1.25 var(--font-serif);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .through__quote p::before {
+    content: '"';
+    margin-left: -0.45em;
+    color: var(--mark-ink);
+  }
+
+  .through__quote p::after {
+    content: '"';
+    color: var(--mark-ink);
+  }
+
+  .through__link {
+    margin-top: var(--space-8);
+  }
+
+  /* Latest notes */
+  .notes {
+    list-style: none;
+    padding: 0;
     border-bottom: var(--stroke-hair) solid var(--line);
   }
 
-  .entry {
+  .note {
     display: grid;
-    gap: var(--space-2) var(--space-8);
+    gap: var(--space-1) var(--space-8);
     border-top: var(--stroke-hair) solid var(--line);
     padding-block: var(--space-8);
   }
 
   @media (min-width: 768px) {
-    .entry {
-      grid-template-columns: 14rem minmax(0, var(--measure));
+    .note {
+      grid-template-columns: 10rem minmax(0, 1fr);
+    }
+
+    .note time {
+      grid-row: span 2;
+      padding-top: 0.4em;
     }
   }
 
-  .entry__link {
-    margin-top: var(--space-1);
-    font-weight: 600;
+  .note__title {
+    font: 500 1.625rem / 1.2 var(--font-serif);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
-  .entry__link a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+  .note__title a {
+    text-decoration: none;
+  }
+
+  .note__title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--stroke-hair);
+  }
+
+  .note__summary {
+    max-width: var(--measure);
+    color: var(--ink-soft);
   }
 </style>
