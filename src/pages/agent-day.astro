@@ -324,6 +324,11 @@ const faq = [
     margin-top: var(--space-8);
   }
 
+  .cta .small {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
   .cta {
     display: flex;
     flex-wrap: wrap;
@@ -496,6 +501,13 @@ const faq = [
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-4);
     margin-top: var(--space-2);
+  }
+
+  /* 24px tall at least (WCAG 2.5.8) */
+  .row__sources a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
   }
 
   .pwyw {

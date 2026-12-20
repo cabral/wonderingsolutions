@@ -283,8 +283,11 @@ const week = [
     max-width: 20ch;
   }
 
-  .nowrap {
-    white-space: nowrap;
+  /* Keeps "self-knowledge." whole once the line is wide enough to take it */
+  @media (min-width: 30em) {
+    .nowrap {
+      white-space: nowrap;
+    }
   }
 
   .intro {

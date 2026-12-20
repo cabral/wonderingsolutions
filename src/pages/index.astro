@@ -52,10 +52,6 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
   <div class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__copy">
-        <p class="status">
-          <span class="status__dot" aria-hidden="true"></span>
-          {site.role}, {site.city}
-        </p>
         <h1 id="hero-title" class="display hero__title">I build systems that make things <em>visible.</em></h1>
         <div class="prose hero__text">
           <p class="lede">
@@ -79,8 +75,8 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
     <dl class="figures" aria-label="In numbers">
       {figures.map((f) => (
         <div class="figure reveal">
-          <dt class="figure__text">{f.text}</dt>
-          <dd class="figure__value">{f.value}<span class="figure__unit"> {f.unit}</span></dd>
+          <dt class="figure__value">{f.value}<span class="figure__unit"> {f.unit}</span></dt>
+          <dd class="figure__text">{f.text}</dd>
         </div>
       ))}
     </dl>
@@ -91,12 +87,8 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
         <p class="small section-head__aside">Paid work and open work, built the same way.</p>
       </div>
       <ol class="cards">
-        {entries.map((e, i) => (
+        {entries.map((e) => (
           <li class="card reveal">
-            <div class="card__top">
-              <span class="card__n">{String(i + 1).padStart(2, '0')}</span>
-              <span class="card__status">{e.status}</span>
-            </div>
 
             <div class="card__glyph" aria-hidden="true">
               {e.glyph === 'mat' && (
@@ -139,6 +131,7 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
             </div>
 
             <h3 class="card__name">{e.name}</h3>
+            <p class="card__status">{e.status}</p>
             <p class="card__text">{e.text}</p>
             <p class="card__link"><a class="go" href={e.href}>{e.link}</a></p>
           </li>
@@ -149,7 +142,7 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
 
   <section class="through reveal" aria-labelledby="through-title">
     <div class="wrap through__inner">
-      <h2 id="through-title" class="eyebrow">The through-line</h2>
+      <h2 id="through-title" class="visually-hidden">The through-line</h2>
       <blockquote class="through__quote">
         <p>
           I keep ending up in the same place: somewhere there's data nobody can act on, and someone
@@ -199,49 +192,11 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
     }
   }
 
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
-    border: var(--stroke-hair) solid color-mix(in srgb, var(--line) 50%, transparent);
-    border-radius: var(--radius-round);
-    font: var(--label);
-    color: var(--ink-soft);
-    margin-bottom: var(--space-8);
-  }
-
-  .status__dot {
-    position: relative;
-    width: 8px;
-    height: 8px;
-    margin-left: var(--space-1);
-    border-radius: 50%;
-    background: var(--mark);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .status__dot::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: var(--mark);
-      animation: ping 2.4s var(--ease-out) 3s infinite;
-    }
-  }
-
-  @keyframes ping {
-    70%,
-    100% {
-      transform: scale(2.6);
-      opacity: 0;
-    }
-  }
-
   .hero__title {
     max-width: 12ch;
   }
+
+  /* The hero opens straight on the headline */
 
   .hero__text {
     margin-top: var(--space-8);
@@ -283,8 +238,7 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
 
   .figure {
     display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
+    flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-8) var(--space-4) var(--space-8) 0;
   }
@@ -392,30 +346,15 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
     }
   }
 
-  .card__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-4);
-  }
-
-  .card__n {
-    font: 500 1rem / 1 var(--font-serif);
-    color: var(--ink-soft);
-    font-variant-numeric: lining-nums;
-  }
-
   .card__status {
+    margin-top: var(--space-1);
     font: var(--label);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--ink-soft);
   }
 
   .card__glyph {
     width: 96px;
-    margin-block: var(--space-12) var(--space-8);
+    margin-block: 0 var(--space-8);
   }
 
   .card__glyph svg {
@@ -526,7 +465,6 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
   }
 
   .through__quote {
-    margin-top: var(--space-8);
     max-width: 30ch;
     font: italic 400 clamp(1.75rem, 2.4vw + 1rem, 2.75rem) / 1.25 var(--font-serif);
     letter-spacing: -0.01em;

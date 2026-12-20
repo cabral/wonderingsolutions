@@ -17,7 +17,6 @@ const mat = [
   <div class="wrap">
     <div class="head-grid">
       <header class="page-head">
-        <p class="eyebrow">Consulting</p>
         <h1 class="display">Work</h1>
         <div class="column prose intro">
           <p class="lede">
@@ -43,7 +42,6 @@ const mat = [
 
     <article class="case reveal" id="dairy" aria-labelledby="dairy-h">
       <div class="case__rail">
-        <p class="case__n">01</p>
         <p class="case__client">Tetra Pak</p>
         <div class="case__built">
           <p class="label">Built with</p>
@@ -76,7 +74,6 @@ const mat = [
 
     <article class="case reveal" id="sustainability" aria-labelledby="sust-h">
       <div class="case__rail">
-        <p class="case__n">02</p>
         <p class="case__client">Tetra Pak</p>
         <div class="case__built">
           <p class="label">Built with</p>
@@ -111,7 +108,6 @@ const mat = [
 
     <article class="case reveal" id="talent" aria-labelledby="talent-h">
       <div class="case__rail">
-        <p class="case__n">03</p>
         <p class="case__client">Accelerated Growth AB</p>
         <div class="case__built">
           <p class="label">Built with</p>
@@ -142,7 +138,6 @@ const mat = [
 
     <article class="case reveal" id="ikea" aria-labelledby="ikea-h">
       <div class="case__rail">
-        <p class="case__n">04</p>
         <p class="case__client">IKEA</p>
       </div>
       <div class="case__body">
@@ -164,8 +159,7 @@ const mat = [
     </article>
 
     <section class="together reveal" aria-labelledby="together-h">
-      <p class="eyebrow">Working together</p>
-      <h2 id="together-h" class="headline">Data platforms, AI systems, and the discovery before either.</h2>
+      <h2 id="together-h" class="headline">Working together</h2>
       <div class="column prose">
         <p>
           I take on data platform work, AI system design and the discovery that has to happen
@@ -184,10 +178,11 @@ const mat = [
 <style>
   .head-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: end;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 64em) {
     .head-grid {
       grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
       gap: var(--space-12);
@@ -197,10 +192,6 @@ const mat = [
     .head-grid .page-head {
       padding-bottom: 0;
     }
-  }
-
-  .page-head .eyebrow {
-    margin-bottom: var(--space-4);
   }
 
   .intro {
@@ -215,10 +206,10 @@ const mat = [
     margin-block: var(--space-8) var(--space-12);
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 64em) {
     .mat {
       width: 100%;
-      max-width: 26rem;
+      max-width: 28rem;
       margin: var(--space-24) 0 0;
       justify-self: end;
     }
@@ -236,24 +227,10 @@ const mat = [
     transition: filter 0.2s;
   }
 
-  .mat__block::after {
-    content: '\2193';
-    position: absolute;
-    top: var(--space-4);
-    right: var(--space-4);
-    font: var(--label);
-    opacity: 0;
-    transform: translateY(-4px);
-    transition: opacity 0.2s, transform 0.2s var(--ease-out);
-  }
-
-  .mat__block:hover::after {
-    opacity: 1;
-    transform: none;
-  }
-
   .mat__name {
     font: var(--title);
+    /* Stacked, a block is as wide as the page: long words may hyphenate */
+    hyphens: auto;
     font-family: var(--font-serif);
     font-weight: 500;
     text-wrap: balance;
@@ -295,16 +272,22 @@ const mat = [
     display: none;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 45em) {
     .mat {
       max-width: 36rem;
+      /* Plain 1fr: a column grows to fit its longest word, never splits it */
       grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, minmax(0, 1fr));
-      aspect-ratio: 1;
+      grid-template-rows: repeat(3, minmax(8rem, auto));
     }
 
     .mat__block {
       min-height: 0;
+    }
+
+    /* In the pinwheel a column grows to its longest word instead */
+    .mat__name {
+      hyphens: manual;
+      overflow-wrap: normal;
     }
 
     .mat__block--1 {
@@ -335,16 +318,17 @@ const mat = [
     }
   }
 
-  /* Each case: a rail with the number, client and stack, the story beside it */
+  /* Each case: a rail with the client and stack, the story beside it */
   .case {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
     border-top: var(--stroke-hair) solid var(--line);
     padding-block: var(--space-8) var(--space-12);
     scroll-margin-top: 88px;
   }
 
-  /* Phones: number and client lead, the stack follows the story */
+  /* Phones: the client leads, the stack follows the story */
   @media (max-width: 899px) {
     .case__rail {
       display: contents;
@@ -359,9 +343,6 @@ const mat = [
       order: 2;
     }
 
-    .case .case__client {
-      margin-top: calc(var(--space-2) - var(--space-8));
-    }
   }
 
   @media (min-width: 900px) {
@@ -378,21 +359,9 @@ const mat = [
     }
   }
 
-  .case__n {
-    /* Grotesk, not Alegreya: Alegreya's round zero reads as a letter O */
-    font: 300 3.5rem / 1 var(--font-sans);
-    letter-spacing: -0.04em;
-    color: var(--mark-ink);
-    font-variant-numeric: tabular-nums;
-  }
-
   .case__client {
-    margin-top: var(--space-2);
-    font: var(--label);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    color: var(--ink-soft);
+    font: var(--title);
+    color: var(--mark-ink);
   }
 
   .case__built {
@@ -417,10 +386,6 @@ const mat = [
     .together {
       padding: var(--space-24) var(--space-12);
     }
-  }
-
-  .together .eyebrow {
-    margin-bottom: var(--space-4);
   }
 
   .together h2 {
