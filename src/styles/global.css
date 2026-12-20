@@ -22,6 +22,8 @@ body {
   font-feature-settings: "tnum" 0;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  /* Long words (emails, URLs) break rather than push the page sideways */
+  overflow-wrap: break-word;
   display: flex;
   flex-direction: column;
 }
@@ -131,11 +133,10 @@ a:hover {
   text-wrap: balance;
 }
 
-/* One word in a display line can carry the accent: italic, underlined in
-   cloudberry. Use it once per page at most. */
+/* One word in a display line can carry the accent: underlined in
+   cloudberry, the colour of the mark's dot. Once per page at most. */
 .display em {
-  font-style: italic;
-  font-weight: 500;
+  font-style: normal;
   text-decoration: underline;
   text-decoration-color: var(--mark);
   text-decoration-thickness: 0.075em;
@@ -158,8 +159,15 @@ a:hover {
   text-wrap: pretty;
 }
 
-.prose p {
+p,
+li {
   text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 .label {
@@ -172,24 +180,11 @@ a:hover {
   color: var(--ink-soft);
 }
 
-/* Small caps line above a title, led by a short trail rule */
+/* A short plain line above a page title, for a fact the title needs:
+   which project, where and when. Not a decoration on every page. */
 .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   font: var(--label);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--ink-soft);
-}
-
-.eyebrow::before {
-  content: "";
-  flex: none;
-  width: 24px;
-  height: var(--stroke-trail);
-  background: var(--mark);
 }
 
 .prose > * + * {
@@ -325,8 +320,13 @@ a:hover {
 }
 
 .go::after {
-  content: "\2192";
-  font-family: var(--font-sans);
+  content: "";
+  width: 0.85em;
+  height: 0.85em;
+  background: currentColor;
+  /* An arrow drawn in the mark's stroke: round caps, round joins */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform 0.2s var(--ease-out);
 }
 
